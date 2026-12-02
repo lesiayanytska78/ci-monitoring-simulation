@@ -4,6 +4,40 @@ All notable changes to this project. Every release is archived on Zenodo under t
 concept DOI [10.5281/zenodo.20634187](https://doi.org/10.5281/zenodo.20634187), which
 always resolves to the latest version; each version also has its own DOI.
 
+## [3.2.0] — 2026-12-02
+
+Run the detectors on real plant data: CSV input, a `cimonitor` command and an HTML report.
+
+### Added
+- `cimonitor` command (`cimonitoring/cli.py`, also `python -m cimonitoring`):
+  `cimonitor run --power … --events … --production … --grid … --report report.html`
+  analyses plant CSV files; `cimonitor example DIR` writes the example week.
+- `cimonitoring.analysis`: runs the conventional rolling-baseline detector and the
+  event-anchored CUSUM detector on every machine, groups alarms into anomalies, estimates
+  excess energy and CO₂e, and computes each machine's detection limits.
+- `cimonitoring.report`: self-contained HTML report (no external resources; light and dark;
+  charts with both baselines and the alarm periods; per-machine detection limits).
+- `cimonitoring.brillinger`: reads the open Brillinger et al. (2025) CNC dataset (not
+  redistributed); `cimonitor example DIR --brillinger PATH` builds a semi-synthetic week
+  with measured spindle power.
+- `cimonitoring.io`: reads plant data exported from an MES or historian as CSV
+  (power, events, production counts, grid intensity), validates it with
+  file-, row- and fix-specific messages, and builds per-machine observation frames
+  on which both detectors run unchanged (`load_plant_data`, `anchored_config`,
+  `conventional_config`). Format: `docs/input-format.md`.
+- Event anchors: `AnchoredMonitorConfig(anchor_mode="events")` anchors at explicit
+  plant-event times; `shift_start` anchors are health-gated, `maintenance_done`
+  anchors are always accepted.
+- `cimonitoring.examples` and `examples/plant_data/`: a synthetic one-week, two-machine
+  plant dataset with known injected faults and a ground-truth file.
+- `tests/test_io.py`, `tests/test_cli_report.py`.
+
+### Changed
+- `cimonitoring/monitoring_anchored.py` brought in line with
+  `paper2_anchored_detector/monitoring_anchored.py` (two-sided CUSUM option, gap
+  strategy), so the installed package has the same detector options as the paper
+  code. Defaults are unchanged.
+
 ## [3.1.0] — 2026-12-02
 
 Release accompanying the published companion method paper

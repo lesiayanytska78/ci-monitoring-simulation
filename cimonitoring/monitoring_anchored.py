@@ -95,7 +95,16 @@ class AnchoredMonitorConfig:
     #                    relative to the standing baseline by more than
     #                    health_gate_frac (models operator-/state-confirmed health
     #                    gating; refuses to re-baseline onto a suspected fault).
+    # "events"         : anchors at explicit plant-event times (anchor_times_s),
+    #                    e.g. shift starts and finished maintenance read from an
+    #                    events file (cimonitoring.io). Each anchor lands on the first
+    #                    PRODUCTION sample at or after its time. Anchors flagged in
+    #                    anchor_gated pass the health gate (like periodic_gated);
+    #                    the others (e.g. maintenance_done) are always accepted.
+    #                    With no anchor times it falls back to "shift_start".
     anchor_mode: str = "shift_start"
+    anchor_times_s: tuple = ()                    # used for anchor_mode="events"
+    anchor_gated: tuple = ()                      # per-anchor health-gate flag
     anchor_period_minutes: float = 120.0          # used for periodic / periodic_gated
     post_anchor_baseline_minutes: float = 20.0    # window after anchor to set B
     health_gate_frac: float = 0.15                # reject a re-anchor if candidate
@@ -114,12 +123,53 @@ class AnchoredMonitorConfig:
     cusum_h_warn: float = 0.40     # decision interval for a WARNING
     cusum_h_crit: float = 1.20     # decision interval for a CRITICAL
 
+    # --- Revision options (Paper 2 major revision) ---
+    # Two-sided CUSUM: also run a mirror negative-side accumulator so the detector
+    # can catch *downward* deviations (sensor under-read, efficiency-mask, meter
+    # bias). The default remains one-sided, which is the correct, more powerful
+    # choice for the positive-energy-fault target (§4.11). When enabled the alert
+    # level is driven by max(S_plus, S_minus).
+    cusum_two_sided: bool = False
+    # Accumulator treatment across NON-PRODUCTION gaps (§4.12):
+    #   "reset" : S -> 0 at every idle sample (deployed default; discards evidence)
+    #   "hold"  : freeze S across the gap, resume on next production sample
+    #   "decay" : forget S with a half-life (decay_halflife_min) during idle
+    gap_strategy: str = "reset"
+    decay_halflife_min: float = 30.0
+
 
 # ----------------------------------------------------------------------
 # Anchor schedule + held baseline
 # ----------------------------------------------------------------------
+def _anchor_plan(obs: pd.DataFrame, cfg: AnchoredMonitorConfig) -> list:
+    """(sample index, gated) for every candidate anchor, in time order."""
+    if cfg.anchor_mode == "events":
+        state = obs["state"].values
+        t = obs["t_s"].values
+        prod_idx = np.where(state == "PRODUCTION")[0]
+        if len(prod_idx) == 0:
+            return []
+        if len(cfg.anchor_times_s) == 0:
+            return [(int(prod_idx[0]), False)]
+        gated = list(cfg.anchor_gated) or [False] * len(cfg.anchor_times_s)
+        if len(gated) != len(cfg.anchor_times_s):
+            raise ValueError("anchor_gated must have one flag per anchor time")
+        plan = {}
+        for at, g in sorted(zip(cfg.anchor_times_s, gated)):
+            j = np.searchsorted(t[prod_idx], at, side="left")
+            if j < len(prod_idx):
+                i = int(prod_idx[j])
+                # two anchors landing on the same sample: an ungated one wins
+                plan[i] = plan.get(i, True) and bool(g)
+        return sorted(plan.items())
+    gate = cfg.anchor_mode == "periodic_gated"
+    return [(i, gate) for i in _anchor_indices(obs, cfg)]
+
+
 def _anchor_indices(obs: pd.DataFrame, cfg: AnchoredMonitorConfig) -> list:
     """Sample indices at which a fresh baseline anchor is established."""
+    if cfg.anchor_mode == "events":
+        return [i for i, _ in _anchor_plan(obs, cfg)]
     state = obs["state"].values
     t = obs["t_s"].values
     prod_idx = np.where(state == "PRODUCTION")[0]
@@ -156,7 +206,8 @@ def held_baseline(obs: pd.DataFrame, cfg: AnchoredMonitorConfig) -> np.ndarray:
     n = len(obs)
     ci = obs["ci_per_piece_kg_obs"].values
     state = obs["state"].values
-    anchors = _anchor_indices(obs, cfg)
+    plan = _anchor_plan(obs, cfg)
+    anchors = [i for i, _ in plan]
     B = np.full(n, np.nan)
     if not anchors:
         return B
@@ -174,7 +225,7 @@ def held_baseline(obs: pd.DataFrame, cfg: AnchoredMonitorConfig) -> np.ndarray:
         cand = float(np.median(vals)) if len(vals) else np.nan
 
         accept = True
-        if (cfg.anchor_mode == "periodic_gated"
+        if (plan[a_i][1]
                 and np.isfinite(standing) and np.isfinite(cand)):
             # reject if the candidate looks elevated -> suspected ongoing fault
             if cand > standing * (1.0 + cfg.health_gate_frac):
@@ -222,20 +273,35 @@ def detect_anchored(obs: pd.DataFrame, cfg: AnchoredMonitorConfig) -> pd.DataFra
         with np.errstate(divide="ignore", invalid="ignore"):
             frac_excess = np.where(valid & np.isfinite(B) & (B > 0),
                                    (ci - B) / B, 0.0)
-        S = np.zeros(len(ci))
+        dt_min = cfg.sampling_interval_seconds / 60.0
+        decay = 0.5 ** (dt_min / max(cfg.decay_halflife_min, 1e-6))
+        S = np.zeros(len(ci))       # positive-side accumulator
+        Sn = np.zeros(len(ci))      # negative-side accumulator (two-sided only)
         s = 0.0
+        sn = 0.0
         for i in range(len(ci)):
             if valid[i] and np.isfinite(B[i]) and B[i] > 0:
                 s = max(0.0, s + frac_excess[i] - cfg.cusum_k_frac)
+                if cfg.cusum_two_sided:
+                    sn = max(0.0, sn - frac_excess[i] - cfg.cusum_k_frac)
             else:
-                s = 0.0          # reset accumulator outside production
+                # accumulator treatment across non-production gaps (§4.12)
+                if cfg.gap_strategy == "hold":
+                    pass                       # freeze and resume
+                elif cfg.gap_strategy == "decay":
+                    s *= decay; sn *= decay     # forget with a half-life
+                else:
+                    s = 0.0; sn = 0.0           # "reset" (deployed default)
             S[i] = s
+            Sn[i] = sn
+        Seff = np.maximum(S, Sn) if cfg.cusum_two_sided else S
         lvl = np.zeros(len(ci), dtype=int)
-        lvl[S >= cfg.cusum_h_warn] = 1
-        lvl[S >= cfg.cusum_h_crit] = 2
+        lvl[Seff >= cfg.cusum_h_warn] = 1
+        lvl[Seff >= cfg.cusum_h_crit] = 2
         obs["threshold_kg_per_piece"] = B * (1.0 + cfg.cusum_k_frac)  # for plotting
         obs["over_threshold"] = (lvl >= 1)
         obs["cusum"] = S
+        obs["cusum_neg"] = Sn
         obs["alert_level"] = lvl
 
     else:

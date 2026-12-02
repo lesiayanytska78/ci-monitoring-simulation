@@ -64,6 +64,51 @@ The figure-reproduction below reads the released CSVs and does not require insta
 
 ---
 
+## Use it on your own plant data
+
+Export power readings (and, ideally, production events and unit counts) from your MES or
+historian as CSV, in the format described in **[`docs/input-format.md`](docs/input-format.md)**,
+and run both detectors with one command:
+
+```bash
+cimonitor run --power power.csv --events events.csv --production production.csv --report report.html
+```
+
+The report is a single HTML file that works offline. For each machine it lists the anomalies,
+which detector flagged each one (the conventional rolling-baseline detector, the event-anchored
+detector, or both), the estimated excess energy and CO₂e, and the detection limits that apply to
+that machine's own data. Nothing is sent anywhere.
+
+To try it without plant data, write the synthetic example week (two machines, known injected
+faults, ground truth in `faults.csv`) and analyse it:
+
+```bash
+cimonitor example demo
+cimonitor run --power demo/power.csv --events demo/events.csv \
+              --production demo/production.csv --grid demo/grid.csv --report report.html
+```
+
+The same files are in [`examples/plant_data/`](examples/plant_data/). In Python:
+
+```python
+import cimonitoring as ci
+plant = ci.load_plant_data("power.csv", events="events.csv", production="production.csv")
+result = ci.analyse_plant(plant)
+ci.write_report(result, "report.html")
+result.anomalies_frame()
+```
+
+With the open Brillinger et al. (2025) CNC dataset downloaded (DOI
+[10.17632/gtvvwmz7r7.2](https://doi.org/10.17632/gtvvwmz7r7.2), CC BY 4.0, not redistributed
+here), `cimonitor example demo_real --brillinger "<path to Raw Datasets (.json)>"` builds the
+same week with measured spindle power (semi-synthetic: schedule, auxiliary load, counts and
+faults are modelled).
+
+The detectors have been evaluated on simulated and semi-synthetic data in the papers; they
+have not yet been validated in a production plant. Treat alarms as decision support.
+
+---
+
 ## Quick reproduction
 
 ```bash
@@ -116,6 +161,13 @@ The five simulation modules live in `simulation/`. The sweep functions that prod
 ├── make_*.py, run_paper2_comparators.py       supplementary analyses (Morris screening, CI vs power, claims manifest)
 │
 ├── cimonitoring/                              installable package (import cimonitoring): Modules 1–5 + the proposed detector
+│   ├── io.py                                  reads plant CSV files (docs/input-format.md)
+│   ├── analysis.py, report.py                 runs both detectors per machine; HTML report
+│   ├── cli.py                                 the `cimonitor` command
+│   ├── examples.py                            synthetic example week with known faults
+│   └── brillinger.py                          reader for the open Brillinger et al. (2025) dataset
+│
+├── examples/plant_data/                       example week in the plant-data format (synthetic)
 │
 ├── simulation/                                Module 1–5 simulation harness
 │   ├── energy_substrate.py                    Module 1 — energy substrate (Gutowski decomposition)
@@ -145,6 +197,7 @@ The five simulation modules live in `simulation/`. The sweep functions that prod
 ├── notebooks/                                 Colab quickstart
 ├── tests/                                     pytest suite (CI on Python 3.9, 3.11, 3.12)
 └── docs/
+    ├── input-format.md                        plant-data CSV format for `cimonitor run`
     └── parameter_provenance.md                full [ANCHORED]/[LITERATURE]/[ASSUMPTION] table
 ```
 
@@ -262,7 +315,7 @@ If you use this code or data, please cite the paper and the archived repository:
   title     = {Detection limits of MES-embedded carbon-intensity monitoring: simulation code and data},
   year      = {2026},
   publisher = {Zenodo},
-  version   = {v3.1.0},
+  version   = {v3.2.0},
   doi       = {10.5281/zenodo.20634187},
   url       = {https://doi.org/10.5281/zenodo.20634187}
 }

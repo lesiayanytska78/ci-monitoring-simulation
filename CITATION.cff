@@ -7,7 +7,7 @@ authors:
     given-names: Lesia
     affiliation: "Luxoft USA Inc., Chicago, IL, USA"
     orcid: "https://orcid.org/0009-0007-1728-8599"
-version: 3.1.0
+version: 3.2.0
 date-released: 2026-12-02
 license: MIT
 doi: "10.5281/zenodo.20634187"
@@ -16,6 +16,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.20634187"
     description: "Concept DOI: resolves to the latest version"
+  - type: doi
+    value: "10.5281/zenodo.24761083"
+    description: "Version DOI for v3.1.0"
   - type: doi
     value: "10.5281/zenodo.21343047"
     description: "Version DOI for v3.0.0 (measurement-bounded autonomy proof-of-concept)"
