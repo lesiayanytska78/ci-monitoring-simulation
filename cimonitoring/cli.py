@@ -36,7 +36,10 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("run", help="analyse plant CSV files and write a report",
                        description="Analyse plant CSV files (format: docs/input-format.md).")
     g = r.add_argument_group("input files")
-    g.add_argument("--power", required=True, metavar="CSV", help="power.csv (required)")
+    g.add_argument("--power", metavar="CSV", help="power.csv (required unless --data is given)")
+    g.add_argument("--data", metavar="FOLDER",
+                   help="folder written by `cimonitor record` (daily subfolders); "
+                        "--power/--events/--production given as well are added to it")
     g.add_argument("--events", metavar="CSV", help="events.csv: job_start/job_end/shift_start/… (strongly recommended)")
     g.add_argument("--production", metavar="CSV", help="production.csv: units per interval (optional)")
     g.add_argument("--grid", metavar="CSV", help="grid.csv: grid carbon intensity, for reporting (optional)")
@@ -61,6 +64,22 @@ def build_parser() -> argparse.ArgumentParser:
                    help='operating point: "real" (default; k=0.10, h=2.0/4.0) or "paper" (h=1.0/2.0)')
     r.add_argument("-q", "--quiet", action="store_true", help="print only errors")
 
+    rc = sub.add_parser("record", help="record plant data from OPC UA servers / MQTT brokers (read-only)",
+                        description="Record plant data from OPC UA servers and MQTT brokers into the "
+                                    "CSV format of docs/input-format.md. Read-only: never writes to a "
+                                    "machine or publishes a message. Configuration: docs/connectors.md.")
+    rc.add_argument("--config", metavar="YAML", help="recorder configuration")
+    rc.add_argument("--out", metavar="FOLDER", default="data", help="output folder (default: data)")
+    rc.add_argument("--duration", type=float, metavar="MIN", help="stop after this many minutes")
+    rc.add_argument("--check", action="store_true",
+                    help="check the configuration, read every tag/topic once, print the values and exit")
+    rc.add_argument("--demo", action="store_true",
+                    help="start a local OPC UA demo server that replays the synthetic example week "
+                         "(Tue-Wed) and record it; needs the [opcua] extra")
+    rc.add_argument("--speed", type=float, default=1800.0,
+                    help="demo replay speed (default 1800: one hour of data in 2 s)")
+    rc.add_argument("-v", "--verbose", action="store_true", help="log connection details")
+
     e = sub.add_parser("example", help="write the synthetic example week (CSV files) to a folder")
     e.add_argument("folder", help="folder to write power.csv, events.csv, production.csv, grid.csv, faults.csv")
     e.add_argument("--seed", type=int, default=42)
@@ -78,6 +97,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _run(args, parser)
     if args.command == "example":
         return _example(args)
+    if args.command == "record":
+        return _record(args, parser)
     parser.print_help()
     return EXIT_USAGE
 
@@ -110,9 +131,21 @@ def _run(args, parser) -> int:
         parser.error("--cumulative needs --power-column energy_kwh")
     if args.power_column == "energy_kwh" and not args.cumulative:
         parser.error("--power-column energy_kwh is read as a meter counter; add --cumulative")
+    if not args.power and not args.data:
+        parser.error("give --power power.csv, or --data FOLDER written by cimonitor record")
+    power, events, production, grid = args.power, args.events, args.production, args.grid
+    if args.data:
+        from .connectors import load_recorded
+        rec = load_recorded(args.data)
+        if rec["power"] is None:
+            print(f"cimonitor: no power.csv found in {args.data} or its subfolders.", file=sys.stderr)
+            return EXIT_INPUT
+        power, events, production, grid = (_combine(rec[k], x) for k, x in
+                                           (("power", power), ("events", events),
+                                            ("production", production), ("grid", grid)))
     try:
         plant = load_plant_data(
-            args.power, events=args.events, production=args.production, grid=args.grid,
+            power, events=events, production=production, grid=grid,
             timezone=args.timezone, power_unit=args.power_unit, column_map=dict(args.map),
             cumulative_energy=args.cumulative, cumulative_units=args.cumulative_units,
             emission_factor_g_per_kwh=args.emission_factor)
@@ -126,7 +159,7 @@ def _run(args, parser) -> int:
         for i in plant.warnings:
             print(f"  {i}", file=sys.stderr)
     result = analyse_plant(plant, profile=args.profile)
-    inputs = [x for x in (args.power, args.events, args.production, args.grid) if x]
+    inputs = [x for x in (args.data, args.power, args.events, args.production, args.grid) if x]
     write_report(result, args.report, title=args.title, inputs=inputs)
     if args.anomalies_csv:
         result.anomalies_frame().to_csv(args.anomalies_csv, index=False)
@@ -143,3 +176,98 @@ def _run(args, parser) -> int:
 
 if __name__ == "__main__":     # pragma: no cover
     sys.exit(main())
+
+
+def _combine(recorded, extra):
+    """Recorded frame plus an extra CSV file given on the command line (e.g. events
+    typed in by hand)."""
+    import pandas as pd
+    if extra is None:
+        return recorded
+    more = pd.read_csv(extra, dtype=str, keep_default_na=False)
+    return more if recorded is None else pd.concat([recorded, more], ignore_index=True)
+
+
+def _record(args, parser) -> int:
+    import asyncio
+    import logging
+    try:
+        from .connectors import ConfigError, load_config
+    except ImportError as exc:        # pragma: no cover
+        print(f"cimonitor: {exc}", file=sys.stderr)
+        return EXIT_INPUT
+    logging.basicConfig(format="  %(message)s")
+    logging.getLogger("cimonitoring").setLevel(logging.INFO if args.verbose else logging.WARNING)
+    if not args.verbose:
+        logging.getLogger("asyncua").setLevel(logging.ERROR)
+    if args.demo:
+        return _record_demo(args)
+    if not args.config:
+        parser.error("record needs --config plant.yaml (or --demo)")
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as exc:
+        print(f"cimonitor: the configuration cannot be used ({len(exc.problems)} problem"
+              f"{'s' if len(exc.problems) != 1 else ''}):", file=sys.stderr)
+        for p in exc.problems:
+            print(f"  {p}", file=sys.stderr)
+        return EXIT_INPUT
+    except ImportError as exc:
+        print(f"cimonitor: {exc}", file=sys.stderr)
+        return EXIT_INPUT
+    for w in cfg.warnings:
+        print(f"  warning: {w}", file=sys.stderr)
+    try:
+        if args.check:
+            return _check(cfg)
+        from .connectors.recorder import record
+        print(f"Recording {len(cfg.machines)} machine(s) from {len(cfg.sources)} source(s) into "
+              f"{args.out}/ (read-only). Stop with Ctrl+C.")
+        duration = args.duration * 60.0 if args.duration else None
+        sink = asyncio.run(record(cfg, args.out, duration_s=duration,
+                                  on_status=lambda m: print(f"  {m}")))
+    except ImportError as exc:
+        print(f"cimonitor: {exc}", file=sys.stderr)
+        return EXIT_INPUT
+    except KeyboardInterrupt:
+        print("\nStopped; everything received so far is written.")
+        return EXIT_OK
+    w = sink.writer.rows_written
+    print(f"Done: {w['power']} power rows, {w['events']} events, {w['production']} production rows "
+          f"in {args.out}/. Analyse with:  cimonitor run --data {args.out} --report report.html")
+    return EXIT_OK
+
+
+def _check(cfg) -> int:
+    from .connectors import check_sources
+    ok = True
+    print(f"{'machine':<12} {'what':<7} {'source':<10} value / problem")
+    for s, it, v, t in check_sources(cfg):
+        what = it.kind + (f":{it.channel}" if it.channel else "")
+        if v is None:
+            ok = False
+            print(f"{it.machine:<12} {what:<7} {s.name:<10} PROBLEM  {it.address}: {t}")
+        else:
+            print(f"{it.machine:<12} {what:<7} {s.name:<10} {v!r}  ({it.address}, {t})")
+    print("All tags and topics answered." if ok else "Some tags or topics did not answer (see above).")
+    return EXIT_OK if ok else EXIT_INPUT
+
+
+def _record_demo(args) -> int:
+    import asyncio
+    try:
+        import asyncua  # noqa: F401  (only checks that the extra is installed)
+    except ImportError:
+        print('cimonitor: the demo needs OPC UA support: pip install "ci-monitoring-simulation[opcua]"',
+              file=sys.stderr)
+        return EXIT_INPUT
+    from .connectors.demo import DEMO_END, DEMO_START, run_demo
+    hours = (DEMO_END - DEMO_START).total_seconds() / 3600.0
+    print(f"Demo: a local OPC UA server replays {hours:.0f} h of the SYNTHETIC example week "
+          f"(two machines, known faults) at {args.speed:g}x; recording into {args.out}/ "
+          f"(about {hours * 3600 / args.speed / 60:.1f} min).")
+    cfg, sink = asyncio.run(run_demo(args.out, speed=args.speed, on_status=lambda m: print(f"  {m}")))
+    w = sink.writer.rows_written
+    print(f"Done: {w['power']} power rows, {w['events']} events, {w['production']} production rows.")
+    print(f"Analyse with:  cimonitor run --data {args.out} --report report.html")
+    return EXIT_OK

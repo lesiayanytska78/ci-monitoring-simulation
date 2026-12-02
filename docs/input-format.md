@@ -47,6 +47,10 @@ cimonitor run --power power.csv --events events.csv --production production.csv 
 
 Exit status: 0 on success, 2 when the input cannot be analysed (every problem is printed).
 
+Files recorded with `cimonitor record` (one folder per day, see [`connectors.md`](connectors.md))
+are read with `--data FOLDER`; files given with `--events` etc. as well are added to them, for
+example maintenance events typed in by hand.
+
 ## The files
 
 | File | Required? | What it carries |

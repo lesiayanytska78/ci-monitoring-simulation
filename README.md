@@ -104,6 +104,17 @@ here), `cimonitor example demo_real --brillinger "<path to Raw Datasets (.json)>
 same week with measured spindle power (semi-synthetic: schedule, auxiliary load, counts and
 faults are modelled).
 
+**Live data.** Instead of exporting CSV files, `cimonitor record` can read the plant's
+OPC UA servers and MQTT brokers directly, read-only, and write the same files
+(guide: [`docs/connectors.md`](docs/connectors.md)):
+
+```bash
+pip install "ci-monitoring-simulation[connectors]"
+cimonitor record --demo                       # try it: a local OPC UA server replays the example data
+cimonitor record --config plant.yaml --out data/
+cimonitor run --data data/ --report report.html
+```
+
 The detectors have been evaluated on simulated and semi-synthetic data in the papers; they
 have not yet been validated in a production plant. Treat alarms as decision support.
 
@@ -165,9 +176,11 @@ The five simulation modules live in `simulation/`. The sweep functions that prod
 │   ├── analysis.py, report.py                 runs both detectors per machine; HTML report
 │   ├── cli.py                                 the `cimonitor` command
 │   ├── examples.py                            synthetic example week with known faults
-│   └── brillinger.py                          reader for the open Brillinger et al. (2025) dataset
+│   ├── brillinger.py                          reader for the open Brillinger et al. (2025) dataset
+│   └── connectors/                            `cimonitor record`: read-only OPC UA / MQTT recorder
 │
 ├── examples/plant_data/                       example week in the plant-data format (synthetic)
+├── examples/plant.yaml                        example recorder configuration
 │
 ├── simulation/                                Module 1–5 simulation harness
 │   ├── energy_substrate.py                    Module 1 — energy substrate (Gutowski decomposition)
@@ -198,6 +211,7 @@ The five simulation modules live in `simulation/`. The sweep functions that prod
 ├── tests/                                     pytest suite (CI on Python 3.9, 3.11, 3.12)
 └── docs/
     ├── input-format.md                        plant-data CSV format for `cimonitor run`
+    ├── connectors.md                          recording from OPC UA / MQTT (`cimonitor record`)
     └── parameter_provenance.md                full [ANCHORED]/[LITERATURE]/[ASSUMPTION] table
 ```
 
@@ -315,7 +329,7 @@ If you use this code or data, please cite the paper and the archived repository:
   title     = {Detection limits of MES-embedded carbon-intensity monitoring: simulation code and data},
   year      = {2026},
   publisher = {Zenodo},
-  version   = {v3.2.0},
+  version   = {v3.3.0},
   doi       = {10.5281/zenodo.20634187},
   url       = {https://doi.org/10.5281/zenodo.20634187}
 }

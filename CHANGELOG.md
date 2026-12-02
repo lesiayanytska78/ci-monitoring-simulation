@@ -4,6 +4,29 @@ All notable changes to this project. Every release is archived on Zenodo under t
 concept DOI [10.5281/zenodo.20634187](https://doi.org/10.5281/zenodo.20634187), which
 always resolves to the latest version; each version also has its own DOI.
 
+## [3.3.0] — 2026-12-02
+
+Record live plant data over OPC UA and MQTT.
+
+### Added
+- `cimonitor record` (`cimonitoring.connectors`): reads OPC UA servers and MQTT brokers,
+  read-only, and writes the plant-data CSV files (one folder per day), so `cimonitor run`
+  analyses them with the same validation and detectors. Configuration in YAML: power
+  (with sub-meters), production state from a boolean or a mode tag, part counters,
+  maintenance events, and a shift schedule for anchors. Guide: `docs/connectors.md`;
+  example: `examples/plant.yaml`.
+- Secure by default: OPC UA Basic256Sha256 with signing and encryption (a client
+  certificate is created on first use), MQTT over TLS; credentials only from environment
+  variables; insecure settings must be explicit and print a warning.
+- Unchanged values are held at 1-min intervals while connected; lost connections and
+  bad-quality values become gaps; automatic reconnection with back-off; polling fallback
+  for OPC UA servers without subscriptions.
+- `cimonitor record --check` reads every tag once; `cimonitor record --demo` replays the
+  synthetic example week over a local OPC UA server.
+- `cimonitor run --data FOLDER` reads recorded daily files.
+- Optional extras: `[opcua]` (asyncua), `[mqtt]` (paho-mqtt), `[connectors]` (both).
+- `tests/test_connectors.py`, including a check that the recorder never writes or publishes.
+
 ## [3.2.0] — 2026-12-02
 
 Run the detectors on real plant data: CSV input, a `cimonitor` command and an HTML report.

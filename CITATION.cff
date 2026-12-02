@@ -7,7 +7,7 @@ authors:
     given-names: Lesia
     affiliation: "Luxoft USA Inc., Chicago, IL, USA"
     orcid: "https://orcid.org/0009-0007-1728-8599"
-version: 3.2.0
+version: 3.3.0
 date-released: 2026-12-02
 license: MIT
 doi: "10.5281/zenodo.20634187"

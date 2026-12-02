@@ -25,7 +25,7 @@ Faults injected
 from __future__ import annotations
 
 import pathlib
-from typing import Dict, Optional, Sequence, Union
+from typing import Dict, Sequence, Union
 
 import numpy as np
 import pandas as pd

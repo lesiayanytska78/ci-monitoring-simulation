@@ -1,0 +1,67 @@
+# Example recorder configuration for `cimonitor record` (docs/connectors.md).
+# Addresses, node ids and topics are placeholders: replace them with your plant's.
+# Check it with:   cimonitor record --config plant.yaml --check
+
+timezone: Europe/Berlin
+
+sources:
+  # An OPC UA server (for example a machine controller or an OPC UA gateway).
+  - name: line2
+    type: opcua
+    endpoint: opc.tcp://192.168.10.5:4840
+    security: Basic256Sha256            # signed and encrypted (default)
+    username_env: CIMON_OPCUA_USER      # set these environment variables before starting;
+    password_env: CIMON_OPCUA_PASS      # the secrets never go into this file
+    sampling_s: 1
+
+  # An MQTT broker (TLS on port 8883 by default).
+  - name: broker
+    type: mqtt
+    host: mqtt.plant.local
+    username_env: CIMON_MQTT_USER
+    password_env: CIMON_MQTT_PASS
+
+machines:
+  CNC-07:
+    power:                              # total active power of the machine
+      source: line2
+      node: "ns=2;s=CNC07.Power.Total"
+      unit: W
+    state:                              # a boolean "program running" tag
+      source: line2
+      node: "ns=2;s=CNC07.Program.Running"
+      running: true
+    units:                              # a part counter
+      source: line2
+      node: "ns=2;s=CNC07.PartCounter"
+      cumulative: true
+    events:                             # maintenance finished -> healthy anchor
+      - source: line2
+        node: "ns=2;s=CNC07.Maintenance.Done"
+        on: {true: maintenance_done}
+
+  CNC-12:
+    power:                              # two sub-meters, summed into the total
+      - source: broker
+        topic: plant/hall1/cnc12/power/spindle
+        channel: spindle
+        json_path: value                # payload: {"value": 1234, "ts": "2026-12-02T10:00:00Z"}
+        time_path: ts
+        unit: W
+      - source: broker
+        topic: plant/hall1/cnc12/power/aux
+        channel: auxiliary
+        json_path: value
+        time_path: ts
+        unit: W
+    state:                              # a mode tag, mapped to events
+      source: broker
+      topic: plant/hall1/cnc12/mode
+      mode:
+        AUTO_RUNNING: job_start
+        STOPPED: job_end
+        SETUP: changeover
+        OFF: off
+
+schedule:
+  shift_starts: ["06:00", "14:00"]      # shift_start events (health-gated anchors)
