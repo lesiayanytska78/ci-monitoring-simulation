@@ -28,7 +28,7 @@ from .monitoring_anchored import (
     AnchoredMonitorConfig, run_monitoring_anchored, detect_anchored, held_baseline,
 )
 
-__version__ = "3.0.0"
+__version__ = "3.1.0"
 
 __all__ = [
     "Config", "simulate_work_center",
