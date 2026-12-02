@@ -4,11 +4,11 @@ extract_brillinger_profiles.py
 Regenerates `real_profiles.npz` from the Brillinger et al. (2025) CNC dataset,
 used by energy_substrate_real.py for the Level-2 real-data validation.
 
-The dataset is licensed CC BY-NC and is therefore NOT redistributed in this
+The dataset is licensed CC BY 4.0 and is NOT redistributed in this
 repository. To reproduce the real-data validation:
 
   1. Download the dataset from Mendeley Data, DOI 10.17632/gtvvwmz7r7.2
-     (Brillinger et al., 2025; CC BY-NC).
+     (Brillinger et al., 2025; CC BY 4.0).
   2. Unzip it.
   3. Run this script, pointing it at the folder that contains the per-job raw
      JSON traces (the "Raw Datasets (.json)" tree):

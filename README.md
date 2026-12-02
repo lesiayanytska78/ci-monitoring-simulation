@@ -3,13 +3,17 @@
 [![tests](https://github.com/lesiayanytska78/ci-monitoring-simulation/actions/workflows/tests.yml/badge.svg)](https://github.com/lesiayanytska78/ci-monitoring-simulation/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/ci-monitoring-simulation.svg)](https://pypi.org/project/ci-monitoring-simulation/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21268863.svg)](https://doi.org/10.5281/zenodo.21268863)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20634187.svg)](https://doi.org/10.5281/zenodo.20634187)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lesiayanytska78/ci-monitoring-simulation/blob/main/notebooks/quickstart.ipynb)
 [![Architecture](https://img.shields.io/badge/architecture-interactive_diagram-1f6feb)](https://lesiayanytska78.github.io/ci-monitoring-simulation/architecture.html)
 
 Simulation code, raw sweep data, and figure-generation scripts for the paper:
 
-> **Yanytska, L. (2026).** *Detection limits of MES-embedded carbon-intensity monitoring for energy anomalies: a calibrated simulation study in machining-style processes.* The International Journal of Advanced Manufacturing Technology (accepted, in press). Manuscript JAMT-D-26-03924.
+> **Yanytska, L. (2026).** *Detection limits of MES-embedded carbon-intensity monitoring for energy anomalies: a calibrated simulation study in machining-style processes.* The International Journal of Advanced Manufacturing Technology. https://doi.org/10.1007/s00170-026-18713-2
+
+Its companion method paper, whose code is in [`paper2_anchored_detector/`](paper2_anchored_detector/):
+
+> **Yanytska, L. (2026).** *Beyond the detection limit: an event-anchored, fixed-reference detector for slow-onset energy faults in MES-embedded carbon-intensity monitoring.* The International Journal of Advanced Manufacturing Technology. https://doi.org/10.1007/s00170-026-19464-w
 
 This repository reproduces every figure in the paper from the 4,356 raw simulation runs released in `data/`.
 
@@ -80,7 +84,7 @@ A `Makefile` provides shortcuts: `make install`, `make figures`, `make test`.
 
 ## Tests
 
-A `pytest` suite in `tests/` exercises the full pipeline end to end — the energy substrate, carbon layer, anomaly model, the deployed detector, and the proposed event-anchored + CUSUM detector — and includes a regression test for the paper's headline result (the fixed-reference detector fires on a slow ramp the deployed detector misses) and an integrity check that the released CSVs load and the shared simulation modules do not drift between `simulation/` and `paper2_anchored_detector/`. Run with:
+A `pytest` suite in `tests/` exercises the full pipeline end to end — the energy substrate, carbon layer, anomaly model, the conventional detector, and the proposed event-anchored + CUSUM detector — and includes a regression test for the paper's headline result (the fixed-reference detector fires on a slow ramp the conventional detector misses) and an integrity check that the released CSVs load and the shared simulation modules do not drift between `simulation/` and `paper2_anchored_detector/`. Run with:
 
 ```bash
 pip install -r requirements.txt pytest
@@ -100,11 +104,18 @@ The five simulation modules live in `simulation/`. The sweep functions that prod
 ```
 .
 ├── README.md                                  this file
+├── CHANGELOG.md                               release history
 ├── LICENSE                                    MIT (code)
-├── requirements.txt                           numpy, pandas, matplotlib
+├── pyproject.toml                             package metadata (pip install ci-monitoring-simulation)
+├── requirements.txt                           numpy, pandas, matplotlib, scipy
 ├── CITATION.cff                               machine-readable citation
+├── Makefile                                   make install / figures / test
+├── ARCHITECTURE.md, architecture.html         architecture write-up and interactive diagram
 │
 ├── plot_paper_figs.py                         generates Figures 1–7 from data/
+├── make_*.py, run_paper2_comparators.py       supplementary analyses (Morris screening, CI vs power, claims manifest)
+│
+├── cimonitoring/                              installable package (import cimonitoring): Modules 1–5 + the proposed detector
 │
 ├── simulation/                                Module 1–5 simulation harness
 │   ├── energy_substrate.py                    Module 1 — energy substrate (Gutowski decomposition)
@@ -126,6 +137,13 @@ The five simulation modules live in `simulation/`. The sweep functions that prod
 │
 ├── figures/                                   the seven paper figures (PNG)
 │
+├── paper2_anchored_detector/                  companion method paper: event-anchored + residual-CUSUM detector,
+│                                              its evaluation, and the robustness experiments (own README)
+├── paper3_agentic_governance/                 measurement-bounded autonomy: governance proof-of-concept
+│                                              (own README, tests and licence notices)
+│
+├── notebooks/                                 Colab quickstart
+├── tests/                                     pytest suite (CI on Python 3.9, 3.11, 3.12)
 └── docs/
     └── parameter_provenance.md                full [ANCHORED]/[LITERATURE]/[ASSUMPTION] table
 ```
@@ -134,7 +152,7 @@ The five simulation modules live in `simulation/`. The sweep functions that prod
 
 ## Architecture
 
-The system is a **layered simulation pipeline**: each stage produces a `pandas.DataFrame` that the next consumes, so any stage can be inspected, swapped, or re-run in isolation. The same observed signal is fed to two interchangeable detectors — the deployed adaptive-baseline detector and the proposed event-anchored detector — which makes the head-to-head comparison a controlled experiment rather than two separate runs.
+The system is a **layered simulation pipeline**: each stage produces a `pandas.DataFrame` that the next consumes, so any stage can be inspected, swapped, or re-run in isolation. The same observed signal is fed to two interchangeable detectors — the conventional adaptive-baseline detector and the proposed event-anchored detector — which makes the head-to-head comparison a controlled experiment rather than two separate runs.
 
 ```mermaid
 flowchart TD
@@ -156,7 +174,7 @@ flowchart TD
     SENSOR --> M4
     SENSOR --> M4B
 
-    M4["Module 4 — monitoring.py<br/>run_monitoring() — DEPLOYED<br/>rolling baseline + threshold + persistence + attribution"]
+    M4["Module 4 — monitoring.py<br/>run_monitoring() — CONVENTIONAL<br/>rolling baseline + threshold + persistence + attribution"]
     M4B["Module 4b — monitoring_anchored.py<br/>run_monitoring_anchored() — PROPOSED<br/>event-anchored held baseline + residual CUSUM"]
 
     M4 --> EVAL
@@ -177,7 +195,7 @@ The key design property is the **shared sensor stage**: `sample_and_noise()` liv
 | Module 1 — Energy substrate | `energy_substrate.py` | Per-second power for one work center: auxiliary base + spindle no-load + cutting increment (engaged only while cutting). Structure follows Gutowski et al. (2006); the no-load spindle range is anchored to the Brillinger et al. (2025) CNC dataset. | `Config`, `simulate_work_center()` |
 | Module 2 — Carbon layer | `carbon_layer.py` | Layer emissions and carbon intensity. Defines the central monitoring signal — **rolling CI per piece** — which rises when energy climbs but output does not. | `CarbonConfig`, `compute_carbon_layer()` |
 | Module 3 — Anomaly model | `anomaly_model.py` | Inject parametrized faults as additive excess power with no extra output, recording exact onset/magnitude/duration as **ground truth**. Four archetypes. | `AnomalyConfig`, `AnomalySpec`, `inject_anomalies()` |
-| Module 4 — Monitoring (deployed) | `monitoring.py` | Model the MES/SCADA view (downsampled, noisy), then the deployed detector: rolling baseline + threshold + tiered persistence + attribution. Includes the evaluation scorer. | `MonitorConfig`, `run_monitoring()`, `sample_and_noise()`, `evaluate()` |
+| Module 4 — Monitoring (conventional rolling-baseline detector) | `monitoring.py` | Model the MES/SCADA view (downsampled, noisy), then the conventional detector: rolling baseline + threshold + tiered persistence + attribution. Includes the evaluation scorer. | `MonitorConfig`, `run_monitoring()`, `sample_and_noise()`, `evaluate()` |
 | Module 4b — Monitoring (proposed) | `monitoring_anchored.py` | The proposed detector closing the inertia blind spot: **event-anchored held baseline** + **residual CUSUM** on the dimensionless residual. Reuses Module 4's sensor model for a controlled comparison. | `AnchoredMonitorConfig`, `run_monitoring_anchored()` |
 | Module 5 — Sensitivity harness | `sensitivity.py` | Run the substrate → anomaly → monitor → evaluate pipeline across parameter sweeps; write raw per-run results to CSV. No tuning to targets. | sweep functions |
 | Reproduction | `plot_paper_figs.py` | Regenerate every figure purely from the released CSVs (no simulation modules required). | — |
@@ -212,7 +230,7 @@ Every numeric parameter in the simulation carries one of three provenance tags, 
 - **`[LITERATURE]`** — taken from published sources cited in the paper.
 - **`[ASSUMPTION]`** — engineering estimate, exercised in the sensitivity analysis.
 
-The two `[ANCHORED]` values — the 0.80–0.99 kW no-load spindle range and the regenerative-braking behaviour — were extracted by the author from the raw Brillinger dataset; the extraction procedure is described in the paper's Methods (§3.2). The Brillinger dataset itself is **not** redistributed here: it is available from Mendeley Data (DOI 10.17632/gtvvwmz7r7.2, CC BY-NC) and must be downloaded separately to re-derive the anchored values.
+The two `[ANCHORED]` values — the 0.80–0.99 kW no-load spindle range and the regenerative-braking behaviour — were extracted by the author from the raw Brillinger dataset; the extraction procedure is described in the paper's Methods (§3.2). The Brillinger dataset itself is **not** redistributed here: it is available from Mendeley Data (DOI 10.17632/gtvvwmz7r7.2, CC BY 4.0) and must be downloaded separately to re-derive the anchored values.
 
 ---
 
@@ -227,7 +245,16 @@ If you use this code or data, please cite the paper and the archived repository:
   author  = {Yanytska, Lesia},
   journal = {The International Journal of Advanced Manufacturing Technology},
   year    = {2026},
-  note    = {In press; manuscript JAMT-D-26-03924}
+  doi     = {10.1007/s00170-026-18713-2}
+}
+
+@article{yanytska2026beyond,
+  title   = {Beyond the detection limit: an event-anchored, fixed-reference detector for slow-onset
+             energy faults in MES-embedded carbon-intensity monitoring},
+  author  = {Yanytska, Lesia},
+  journal = {The International Journal of Advanced Manufacturing Technology},
+  year    = {2026},
+  doi     = {10.1007/s00170-026-19464-w}
 }
 
 @software{yanytska2026code,
@@ -235,21 +262,21 @@ If you use this code or data, please cite the paper and the archived repository:
   title     = {Detection limits of MES-embedded carbon-intensity monitoring: simulation code and data},
   year      = {2026},
   publisher = {Zenodo},
-  version   = {v2.2.5},
-  doi       = {10.5281/zenodo.21268863},
-  url       = {https://doi.org/10.5281/zenodo.21268863}
+  version   = {v3.0.0},
+  doi       = {10.5281/zenodo.20634187},
+  url       = {https://doi.org/10.5281/zenodo.20634187}
 }
 ```
 
-This release is permanently archived on Zenodo: **DOI [10.5281/zenodo.21268863](https://doi.org/10.5281/zenodo.21268863)**. A machine-readable `CITATION.cff` is included at the repository root.
+Every release is permanently archived on Zenodo. The **concept DOI [10.5281/zenodo.20634187](https://doi.org/10.5281/zenodo.20634187)** always resolves to the latest version; each version also has its own DOI, listed on the Zenodo record and in `CHANGELOG.md`. A machine-readable `CITATION.cff` is included at the repository root.
 
 ---
 
 ## Licence
 
-- **Code** (`simulation/`, `plot_paper_figs.py`): MIT — see `LICENSE`.
+- **Code** (all Python in this repository, including `cimonitoring/`, `simulation/`, `paper2_anchored_detector/`, `paper3_agentic_governance/`): MIT — see `LICENSE`.
 - **Data** (`data/`): CC BY 4.0 — free to reuse with attribution.
-- The upstream Brillinger et al. (2025) dataset, from which the anchored spindle values were derived, is **CC BY-NC**; commercial reuse of those specific anchored values must comply with the upstream licence.
+- The upstream Brillinger et al. (2025) dataset (Mendeley Data, DOI 10.17632/gtvvwmz7r7.2), from which the anchored spindle values were derived, is licensed **CC BY 4.0**, as stated on its Mendeley Data page. Earlier versions of this repository and the published papers listed it as CC BY-NC; CC BY 4.0 is the current, correct licence.
 
 ---
 

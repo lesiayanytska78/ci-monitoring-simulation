@@ -34,7 +34,7 @@ if not os.path.exists(_PROF_PATH):
     raise FileNotFoundError(
         "real_profiles.npz not found.\n"
         "This file is DERIVED from the Brillinger et al. (2025) CNC dataset, which is "
-        "licensed CC BY-NC and is therefore not redistributed in this repository.\n"
+        "licensed CC BY 4.0 and is not redistributed in this repository.\n"
         "To generate it: download the dataset (Mendeley Data, DOI 10.17632/gtvvwmz7r7.2), "
         "unzip it, then run:\n"
         '    python extract_brillinger_profiles.py "<path to Raw Datasets (.json) folder>"')

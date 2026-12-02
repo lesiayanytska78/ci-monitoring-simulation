@@ -3,7 +3,7 @@
 Every numeric parameter in the simulation carries one of three provenance tags,
 matching the tags in the source code and the paper's Methods section:
 
-- **`[ANCHORED]`** — fitted to a real measurement in the Brillinger et al. (2025) open CNC dataset (Mendeley Data, DOI 10.17632/gtvvwmz7r7.2, CC BY-NC).
+- **`[ANCHORED]`** — fitted to a real measurement in the Brillinger et al. (2025) open CNC dataset (Mendeley Data, DOI 10.17632/gtvvwmz7r7.2, CC BY 4.0).
 - **`[LITERATURE]`** — taken from published sources cited in the paper; varied (SWEPT) in the sensitivity analysis.
 - **`[ASSUMPTION]`** — engineering estimate; varied (SWEPT) in the sensitivity analysis.
 

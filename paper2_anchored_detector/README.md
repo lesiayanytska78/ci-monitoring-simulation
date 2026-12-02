@@ -9,7 +9,7 @@ that closes that blind spot, plus the full evaluation.
 
 ## The method (`monitoring_anchored.py`, Module 4b)
 
-Two literature-grounded mechanisms replace the deployed rolling-median reference:
+Two literature-grounded mechanisms replace the conventional rolling-median reference:
 
 1. **Event-anchored held baseline** — the baseline is pinned to a known-healthy MES
    event (shift start / post-maintenance / tool change) and held fixed until the next
@@ -17,13 +17,13 @@ Two literature-grounded mechanisms replace the deployed rolling-median reference
    tracking one.
 2. **Residual CUSUM** — a one-sided cumulative-sum test on the fractional residual
    `(CI − baseline)/baseline` (Page 1954; Lorden 1971), which integrates small
-   persistent shifts the Shewhart-equivalent deployed rule is weakest against.
+   persistent shifts the Shewhart-equivalent conventional rule is weakest against.
 
 A **health gate** (`anchor_mode="periodic_gated"`) refuses to re-anchor onto an
 elevated signal, preventing a re-anchor from re-absorbing an active fault.
 
 Calibrated operating point (selected in `sweep_cusum_roc.py`): **k = 0.10, h = 1.0**,
-chosen as the lowest-latency point whose false-alarm rate ≤ the deployed detector.
+chosen as the lowest-latency point whose false-alarm rate ≤ the conventional detector.
 
 ## Reproducing the figures
 
@@ -81,7 +81,8 @@ The new fault morphologies (`step_ramp`, `intermittent`, `oscillatory`,
 ## Real-data validation (Brillinger et al. 2025) — license note
 
 The Level-2 validation replays **real measured CNC spindle power** as the substrate
-(`energy_substrate_real.py`). The source dataset is licensed **CC BY-NC** and is
+(`energy_substrate_real.py`). The source dataset is licensed **CC BY 4.0** (the published paper lists it as CC BY-NC;
+the Mendeley Data page states CC BY 4.0) and is
 **not redistributed** here, nor is the derived `real_profiles.npz`. To reproduce:
 
 ```bash
@@ -99,7 +100,7 @@ regenerative-braking transients to ~−20 kW, and noise within the modelled rang
 
 ## Headline results (semi-synthetic substrate, 2 kW unless noted)
 
-- At onset-ratio 1.0, the deployed detector falls to **24% [18–30]** detection while
+- At onset-ratio 1.0, the conventional detector falls to **24% [18–30]** detection while
   the proposed detector holds **100% (95% Wilson CI 98.1–100%)**, at a false-alarm rate
   of 0.0025/h (6 warning-starts over 2,447.5 production-h; 95% Poisson CI 0.0009–0.0053).
 - The ablation shows a rolling-median CUSUM (no anchor) still collapses (32% at ratio
@@ -107,11 +108,11 @@ regenerative-braking transients to ~−20 kW, and noise within the modelled rang
   residual reference works equally well, covering both design responses named in the
   base paper.
 - The recovery holds across severities 1–4 kW; the proposed detector also lowers the
-  detection floor (catches 1 kW faults the deployed detector misses).
+  detection floor (catches 1 kW faults the conventional detector misses).
 - On a **real** spindle-power substrate the same collapse-and-recovery pattern holds.
 
 ## Licence
 
 Code: MIT (see repository root `LICENSE`). Result CSVs/figures: CC BY 4.0.
 The Brillinger dataset and any profiles derived from it remain under the upstream
-CC BY-NC licence and are not included here.
+CC BY 4.0 licence (attribution required) and are not included here.

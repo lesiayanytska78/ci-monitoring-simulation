@@ -14,7 +14,7 @@ This repository mixes licenses by design (REUSE 3.3 / SPDX):
 > **Zenodo note:** a single Zenodo deposit cannot mix licenses. On release, declare
 > the dominant license in the deposit metadata and keep these per-folder notices for
 > the rest, or separate code and data logically. Release paper 3 as a **new version
-> under the existing concept DOI 10.5281/zenodo.21268863**.
+> under the existing concept DOI 10.5281/zenodo.20634187**.
 
 ## NESO Carbon Intensity API — CC BY 4.0
 

@@ -1,0 +1,59 @@
+# Changelog
+
+All notable changes to this project. Every release is archived on Zenodo under the
+concept DOI [10.5281/zenodo.20634187](https://doi.org/10.5281/zenodo.20634187), which
+always resolves to the latest version; each version also has its own DOI.
+
+## [3.0.0] — 2026-12-02
+
+Release accompanying the published companion method paper
+(*Beyond the detection limit*, https://doi.org/10.1007/s00170-026-19464-w) and the
+measurement-bounded autonomy proof-of-concept.
+
+### Added
+- `paper2_anchored_detector/`: the robustness experiments from the paper's revision —
+  two-sided CUSUM, production interruptions (reset / hold / decay), regenerative-braking
+  treatments, sensor faults, legitimate regime changes, contaminated anchors, six fault
+  morphologies plus randomised trajectories, the cadence × health-gate decomposition,
+  detection-floor scaling, the operating-point transfer diagnostic and calibration
+  independence — with a shared harness (`revision_common.py`).
+- Binomial (Wilson, Clopper–Pearson) detection intervals and exact Poisson false-alarm
+  intervals (`recompute_intervals.py`), and figures redrawn with them.
+- `redraw_fig7.py` and `redraw_fault_forms.py`: regenerate the cadence × gate and
+  fault-morphology figures from the committed result CSVs.
+- Detector options in `monitoring_anchored.py`, off by default (headline results
+  unchanged): a two-sided CUSUM and a gap strategy for non-production periods.
+- Fault morphologies in `anomaly_model.py`: step-ramp, intermittent, oscillatory,
+  partial-recovery.
+- `paper3_agentic_governance/`: measurement-bounded autonomy proof-of-concept
+  (epistemic contract, ISA-95 authority composition, multi-agent demonstration),
+  REUSE-compliant licence notices and its own test suite.
+- `CHANGELOG.md`.
+
+### Changed
+- The baseline detector is described as the *conventional rolling-baseline detector*
+  (previously "deployed"), so it is not read as a plant deployment. Code identifiers
+  and figure legends that reproduce the published figures are unchanged.
+- Citations point to the published articles: https://doi.org/10.1007/s00170-026-18713-2
+  and https://doi.org/10.1007/s00170-026-19464-w.
+- One Zenodo concept DOI is used throughout (README badge, `CITATION.cff`, `pyproject.toml`).
+- The Brillinger et al. (2025) dataset licence is stated as CC BY 4.0, as on its Mendeley
+  Data page (earlier versions and the published papers listed CC BY-NC).
+- `requirements.txt` adds `scipy` (used by the revision analysis scripts).
+
+### Fixed
+- `simulation/anomaly_model.py` re-synced with `paper2_anchored_detector/anomaly_model.py`
+  (shared-module integrity test).
+- The cadence × gate and fault-morphology figures now match their result data.
+
+## [2.2.6] — 2026-07-08
+
+- Installable package published on PyPI as `ci-monitoring-simulation` (import name
+  `cimonitoring`).
+- Zenodo version DOI: [10.5281/zenodo.21268863](https://doi.org/10.5281/zenodo.21268863).
+
+## [2.2.5]
+
+- Snapshot cited by the published characterisation paper
+  (https://doi.org/10.1007/s00170-026-18713-2).
+- Zenodo version DOI: [10.5281/zenodo.21118495](https://doi.org/10.5281/zenodo.21118495).

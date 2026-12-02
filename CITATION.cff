@@ -1,16 +1,27 @@
 cff-version: 1.2.0
-message: "If you use this software or data, please cite the paper and this repository."
+message: "If you use this software or data, please cite the papers and this repository."
 title: "Detection limits of MES-embedded carbon-intensity monitoring: simulation code and data"
+type: software
 authors:
   - family-names: Yanytska
     given-names: Lesia
     affiliation: "Luxoft USA Inc., Chicago, IL, USA"
     orcid: "https://orcid.org/0009-0007-1728-8599"
-version: 2.2.6
-date-released: 2026-07-08
+version: 3.0.0
+date-released: 2026-12-02
 license: MIT
-doi: "10.5281/zenodo.21268863"
+doi: "10.5281/zenodo.20634187"
 repository-code: "https://github.com/lesiayanytska78/ci-monitoring-simulation"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.20634187"
+    description: "Concept DOI: resolves to the latest version"
+  - type: doi
+    value: "10.5281/zenodo.21268863"
+    description: "Version DOI for v2.2.6"
+  - type: doi
+    value: "10.5281/zenodo.21118495"
+    description: "Version DOI for v2.2.5"
 preferred-citation:
   type: article
   title: "Detection limits of MES-embedded carbon-intensity monitoring for energy anomalies: a calibrated simulation study in machining-style processes"
@@ -18,5 +29,14 @@ preferred-citation:
     - family-names: Yanytska
       given-names: Lesia
   year: 2026
-  journal: "[journal — to be determined]"
-  doi: "[paper DOI]"
+  journal: "The International Journal of Advanced Manufacturing Technology"
+  doi: "10.1007/s00170-026-18713-2"
+references:
+  - type: article
+    title: "Beyond the detection limit: an event-anchored, fixed-reference detector for slow-onset energy faults in MES-embedded carbon-intensity monitoring"
+    authors:
+      - family-names: Yanytska
+        given-names: Lesia
+    year: 2026
+    journal: "The International Journal of Advanced Manufacturing Technology"
+    doi: "10.1007/s00170-026-19464-w"
