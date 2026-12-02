@@ -7,6 +7,7 @@ always resolves to the latest version; each version also has its own DOI.
 ## [3.2.0] — 2026-12-02
 
 Run the detectors on real plant data: CSV input, a `cimonitor` command and an HTML report.
+Zenodo version DOI: [10.5281/zenodo.24763414](https://doi.org/10.5281/zenodo.24763414).
 
 ### Added
 - `cimonitor` command (`cimonitoring/cli.py`, also `python -m cimonitoring`):
@@ -42,6 +43,7 @@ Run the detectors on real plant data: CSV input, a `cimonitor` command and an HT
 
 Release accompanying the published companion method paper
 (*Beyond the detection limit*, https://doi.org/10.1007/s00170-026-19464-w).
+Zenodo version DOI: [10.5281/zenodo.24761083](https://doi.org/10.5281/zenodo.24761083).
 
 ### Added
 - `paper2_anchored_detector/`: the robustness experiments from the paper's revision —
