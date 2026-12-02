@@ -26,5 +26,10 @@ jobs:
           pip install -r requirements.txt pytest pyyaml
       - name: Build & install the package
         run: pip install .
+            # The OPC UA / MQTT connectors are optional extras: test them on one version;
+      # on the others the connector tests that need them are skipped.
+      - name: Install connector extras (3.12 only)
+        if: matrix.python-version == '3.12'
+        run: pip install ".[connectors]" amqtt
       - name: Run test suite
         run: pytest -q
