@@ -6,7 +6,8 @@ always resolves to the latest version; each version also has its own DOI.
 
 ## [3.4.0] — 2026-12-03
 
-Web app and public demo.
+Web app and public demo: https://ci-monitoring.streamlit.app
+Zenodo version DOI: [10.5281/zenodo.24765868](https://doi.org/10.5281/zenodo.24765868).
 
 ### Added
 - `cimonitor app` (`cimonitoring.app`, extra `[app]`): a Streamlit web app. Pick an example
