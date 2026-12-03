@@ -7,6 +7,7 @@ always resolves to the latest version; each version also has its own DOI.
 ## [3.3.0] — 2026-12-02
 
 Record live plant data over OPC UA and MQTT.
+Zenodo version DOI: [10.5281/zenodo.24764629](https://doi.org/10.5281/zenodo.24764629).
 
 ### Added
 - `cimonitor record` (`cimonitoring.connectors`): reads OPC UA servers and MQTT brokers,
