@@ -1,0 +1,84 @@
+site_name: ci-monitoring-simulation
+site_description: >-
+  Detect energy anomalies in manufacturing from MES power data: a conventional
+  rolling-baseline detector and an event-anchored CUSUM detector, with their
+  detection limits stated for your own data.
+site_author: Lesia Yanytska
+site_url: https://lesiayanytska78.github.io/ci-monitoring-simulation/
+repo_url: https://github.com/lesiayanytska78/ci-monitoring-simulation
+repo_name: ci-monitoring-simulation
+edit_uri: edit/main/docs/
+copyright: Code MIT · data CC BY 4.0 · © 2026 Lesia Yanytska
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle: {icon: material/weather-sunny, name: Light mode}
+  icon:
+    repo: fontawesome/brands/github
+
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Guides:
+      - Your plant data (CSV): input-format.md
+      - Live data (OPC UA, MQTT): connectors.md
+      - Reading the report: report.md
+  - Reference:
+      - Python API: api.md
+      - Parameter provenance: parameter_provenance.md
+  - Research:
+      - Reproducing the papers: reproduce.md
+      - Citing: citing.md
+  - Changelog: changelog.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight: {anchor_linenums: true}
+  - pymdownx.inlinehilite
+  - pymdownx.snippets: {base_path: ["."], check_paths: true}
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: ["."]
+          options:
+            docstring_style: google
+            show_source: false
+            show_root_heading: true
+            show_root_full_path: false
+            heading_level: 3
+            members_order: source
+            show_signature_annotations: true
+            separate_signature: true
+            merge_init_into_class: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/lesiayanytska78/ci-monitoring-simulation
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/ci-monitoring-simulation/

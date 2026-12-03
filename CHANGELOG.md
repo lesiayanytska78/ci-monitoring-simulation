@@ -4,6 +4,14 @@ All notable changes to this project. Every release is archived on Zenodo under t
 concept DOI [10.5281/zenodo.20634187](https://doi.org/10.5281/zenodo.20634187), which
 always resolves to the latest version; each version also has its own DOI.
 
+## [Unreleased]
+
+### Added
+- Documentation website (MkDocs, Material theme) at
+  https://lesiayanytska78.github.io/ci-monitoring-simulation/ — quickstart, plant-data and
+  live-data guides, how to read the report, Python API reference, reproducing the papers,
+  citing. Built and published by `.github/workflows/docs.yml`.
+
 ## [3.3.0] — 2026-12-02
 
 Record live plant data over OPC UA and MQTT.

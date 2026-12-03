@@ -1,6 +1,7 @@
 # Detection limits of MES-embedded carbon-intensity monitoring
 
 [![tests](https://github.com/lesiayanytska78/ci-monitoring-simulation/actions/workflows/tests.yml/badge.svg)](https://github.com/lesiayanytska78/ci-monitoring-simulation/actions/workflows/tests.yml)
+[![docs](https://img.shields.io/badge/docs-website-0f766e)](https://lesiayanytska78.github.io/ci-monitoring-simulation/)
 [![PyPI](https://img.shields.io/pypi/v/ci-monitoring-simulation.svg)](https://pypi.org/project/ci-monitoring-simulation/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20634187.svg)](https://doi.org/10.5281/zenodo.20634187)
@@ -16,6 +17,8 @@ Its companion method paper, whose code is in [`paper2_anchored_detector/`](paper
 > **Yanytska, L. (2026).** *Beyond the detection limit: an event-anchored, fixed-reference detector for slow-onset energy faults in MES-embedded carbon-intensity monitoring.* The International Journal of Advanced Manufacturing Technology. https://doi.org/10.1007/s00170-026-19464-w
 
 This repository reproduces every figure in the paper from the 4,356 raw simulation runs released in `data/`.
+
+**Documentation website: [lesiayanytska78.github.io/ci-monitoring-simulation](https://lesiayanytska78.github.io/ci-monitoring-simulation/)** — quickstart, guides for plant data and live OPC UA / MQTT recording, how to read the report, and the Python API.
 
 > **Companion method (Paper 2):** the [`paper2_anchored_detector/`](paper2_anchored_detector/) folder contains the proposed *event-anchored + residual-CUSUM* detector that closes the adaptive-baseline inertia blind spot characterised in this study, together with its full evaluation — the operating-point calibration, the detector ablation, generalisation across severity, and validation on **real** Brillinger spindle-power traces. See that folder's README.
 
@@ -167,6 +170,7 @@ The five simulation modules live in `simulation/`. The sweep functions that prod
 ├── CITATION.cff                               machine-readable citation
 ├── Makefile                                   make install / figures / test
 ├── ARCHITECTURE.md, architecture.html         architecture write-up and interactive diagram
+├── mkdocs.yml                                 documentation website (published by .github/workflows/docs.yml)
 │
 ├── plot_paper_figs.py                         generates Figures 1–7 from data/
 ├── make_*.py, run_paper2_comparators.py       supplementary analyses (Morris screening, CI vs power, claims manifest)
@@ -212,6 +216,7 @@ The five simulation modules live in `simulation/`. The sweep functions that prod
 └── docs/
     ├── input-format.md                        plant-data CSV format for `cimonitor run`
     ├── connectors.md                          recording from OPC UA / MQTT (`cimonitor record`)
+    ├── index.md, quickstart.md, report.md, …  the documentation website (built with mkdocs.yml)
     └── parameter_provenance.md                full [ANCHORED]/[LITERATURE]/[ASSUMPTION] table
 ```
 

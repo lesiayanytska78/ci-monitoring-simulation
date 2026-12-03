@@ -23,7 +23,7 @@ print(anchored.loc[anchored.alert_level >= 1, ["time", "alert_level"]])
 ```
 
 A ready-made example week for two machines, with known injected faults, is in
-[`examples/plant_data/`](../examples/plant_data/).
+[`examples/plant_data/`](https://github.com/lesiayanytska78/ci-monitoring-simulation/tree/main/examples/plant_data).
 
 ## Command line
 

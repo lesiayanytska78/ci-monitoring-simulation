@@ -33,7 +33,7 @@ server.
 
 ## The configuration file
 
-An annotated example is in [`examples/plant.yaml`](../examples/plant.yaml).
+An annotated example is in [`examples/plant.yaml`](https://github.com/lesiayanytska78/ci-monitoring-simulation/blob/main/examples/plant.yaml).
 
 ```yaml
 timezone: Europe/Berlin               # plant time, used for file dates and shift times
