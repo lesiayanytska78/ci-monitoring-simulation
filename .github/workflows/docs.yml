@@ -1,0 +1,49 @@
+name: docs
+
+# Builds the documentation site (mkdocs.yml, docs/) and publishes it on GitHub Pages.
+# Settings -> Pages -> Source must be "GitHub Actions".
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install MkDocs
+        run: pip install -r docs/requirements.txt
+      - name: Build the site (fails on broken links or warnings)
+        env:
+          NO_MKDOCS_2_WARNING: '1'
+        run: mkdocs build --strict
+      - name: Keep the interactive architecture diagram at its old address
+        run: cp architecture.html site/architecture.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
