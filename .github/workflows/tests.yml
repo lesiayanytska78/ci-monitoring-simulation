@@ -30,6 +30,6 @@ jobs:
       # on the others the connector tests that need them are skipped.
       - name: Install connector extras (3.12 only)
         if: matrix.python-version == '3.12'
-        run: pip install ".[connectors]" amqtt
+        run: pip install ".[connectors,app]" amqtt
       - name: Run test suite
         run: pytest -q
