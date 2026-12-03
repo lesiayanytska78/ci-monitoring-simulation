@@ -11,7 +11,8 @@ cimonitor run --power demo/power.csv --events demo/events.csv \
               --production demo/production.csv --report report.html
 ```
 
-[Five-minute quickstart](quickstart.md){ .md-button .md-button--primary }
+[Try the demo in your browser](https://ci-monitoring.streamlit.app){ .md-button .md-button--primary }
+[Five-minute quickstart](quickstart.md){ .md-button }
 [Use your plant data](input-format.md){ .md-button }
 
 ## Why

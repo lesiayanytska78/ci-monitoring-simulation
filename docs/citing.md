@@ -39,9 +39,10 @@ The software DOI
 to the latest release. To cite the exact version you used, take its version DOI
 from the Zenodo record or the [changelog](changelog.md).
 
-If you use the Brillinger et al. (2025) CNC data (for example with
-`cimonitor example --brillinger`), please also cite that dataset: Mendeley Data,
-[doi:10.17632/gtvvwmz7r7.2](https://doi.org/10.17632/gtvvwmz7r7.2), CC BY 4.0.
+If you use the measured spindle-power example (the web app's second example, or
+`cimonitor example --brillinger`), please also cite the dataset: Brillinger, M.
+(2025). *CNC Machining Data Repository - Geometry, NC Code & High-Frequency Energy Consumption Data for Aluminum and Plastic Machining*. Mendeley Data, V2,
+[doi:10.17632/gtvvwmz7r7.2](https://doi.org/10.17632/gtvvwmz7r7.2). CC BY 4.0.
 
 ## Licence
 

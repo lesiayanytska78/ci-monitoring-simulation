@@ -39,6 +39,7 @@ nav:
       - Your plant data (CSV): input-format.md
       - Live data (OPC UA, MQTT): connectors.md
       - Reading the report: report.md
+      - Web app and demo: app.md
   - Reference:
       - Python API: api.md
       - Parameter provenance: parameter_provenance.md

@@ -4,9 +4,25 @@ All notable changes to this project. Every release is archived on Zenodo under t
 concept DOI [10.5281/zenodo.20634187](https://doi.org/10.5281/zenodo.20634187), which
 always resolves to the latest version; each version also has its own DOI.
 
-## [Unreleased]
+## [3.4.0] — 2026-12-03
+
+Web app and public demo.
 
 ### Added
+- `cimonitor app` (`cimonitoring.app`, extra `[app]`): a Streamlit web app. Pick an example
+  or upload power, events, production and grid CSV files (with options for time zone,
+  watts and column names), and see the report with both detectors, the anomalies, the
+  detection limits per machine, and download the report and the anomaly list.
+- Public demo on Streamlit Community Cloud (`app/streamlit_app.py`, pinned in
+  `app/requirements.txt`), preloaded with the synthetic example week and a week built
+  from measured spindle power; for the examples, each anomaly is marked as matching an
+  injected fault or as a false alarm.
+- `cimonitoring/data/brillinger_profiles.npz`: five spindle-power traces derived from the
+  Brillinger (2025) CNC machining dataset (Mendeley Data, doi:10.17632/gtvvwmz7r7.2),
+  redistributed under its CC BY 4.0 licence with attribution;
+  `cimonitoring.brillinger.bundled_profiles()` and `cimonitor example DIR --brillinger bundled`.
+  The dataset is listed in `CITATION.cff`.
+- `tests/test_app.py`.
 - Documentation website (MkDocs, Material theme) at
   https://lesiayanytska78.github.io/ci-monitoring-simulation/ — quickstart, plant-data and
   live-data guides, how to read the report, Python API reference, reproducing the papers,

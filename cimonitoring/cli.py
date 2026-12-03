@@ -80,12 +80,19 @@ def build_parser() -> argparse.ArgumentParser:
                     help="demo replay speed (default 1800: one hour of data in 2 s)")
     rc.add_argument("-v", "--verbose", action="store_true", help="log connection details")
 
+    ap = sub.add_parser("app", help="open the web app in your browser (needs the [app] extra)",
+                        description="Start the Streamlit web app on this computer. Files you "
+                                    "upload stay on this computer.")
+    ap.add_argument("--port", type=int, default=8501, help="port (default 8501)")
+    ap.add_argument("--no-browser", action="store_true", help="do not open a browser window")
+
     e = sub.add_parser("example", help="write the synthetic example week (CSV files) to a folder")
     e.add_argument("folder", help="folder to write power.csv, events.csv, production.csv, grid.csv, faults.csv")
     e.add_argument("--seed", type=int, default=42)
     e.add_argument("--brillinger", metavar="PATH",
-                   help="use measured spindle power from the Brillinger et al. (2025) CNC dataset "
-                        "(its 'Raw Datasets (.json)' folder, or a real_profiles.npz); "
+                   help="use measured spindle power from the Brillinger (2025) CNC machining dataset "
+                        "(its 'Raw Datasets (.json)' folder, a real_profiles.npz, or 'bundled' for "
+                        "the five job traces shipped with the package); "
                         "download it from https://doi.org/10.17632/gtvvwmz7r7.2 (CC BY 4.0)")
     return p
 
@@ -99,6 +106,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _example(args)
     if args.command == "record":
         return _record(args, parser)
+    if args.command == "app":
+        return _app(args)
     parser.print_help()
     return EXIT_USAGE
 
@@ -108,14 +117,15 @@ def _example(args) -> int:
     profiles = None
     kind = "synthetic"
     if args.brillinger:
-        from .brillinger import load_profiles
+        from .brillinger import bundled_profiles, load_profiles
         try:
-            profiles = load_profiles(args.brillinger)
+            profiles = (bundled_profiles() if args.brillinger == "bundled"
+                        else load_profiles(args.brillinger))
         except (OSError, ValueError) as exc:
             print(f"cimonitor: {exc}", file=sys.stderr)
             return EXIT_INPUT
         kind = (f"semi-synthetic ({len(profiles)} measured spindle traces from the Brillinger "
-                "et al. 2025 dataset, CC BY 4.0; schedule, auxiliary load, counts and faults modelled)")
+                "(2025) dataset, CC BY 4.0; schedule, auxiliary load, counts and faults modelled)")
     paths = write_example_week(args.folder, seed=args.seed, profiles=profiles)
     print(f"Wrote {kind} example data to {args.folder}/: " + ", ".join(p.name for p in paths.values()))
     f = args.folder.rstrip("/")
@@ -271,3 +281,24 @@ def _record_demo(args) -> int:
     print(f"Done: {w['power']} power rows, {w['events']} events, {w['production']} production rows.")
     print(f"Analyse with:  cimonitor run --data {args.out} --report report.html")
     return EXIT_OK
+
+
+def _app(args) -> int:
+    import subprocess
+    try:
+        import streamlit  # noqa: F401  (only checks that the extra is installed)
+    except ImportError:
+        print('cimonitor: the web app needs Streamlit: pip install "ci-monitoring-simulation[app]"',
+              file=sys.stderr)
+        return EXIT_INPUT
+    from .app import SCRIPT
+    cmd = [sys.executable, "-m", "streamlit", "run", str(SCRIPT), "--server.port", str(args.port),
+           "--server.address", "localhost", "--browser.gatherUsageStats", "false",
+           "--client.toolbarMode", "viewer"]
+    if args.no_browser:
+        cmd += ["--server.headless", "true"]
+    print(f"Starting the web app at http://localhost:{args.port}  (stop with Ctrl+C)")
+    try:
+        return subprocess.call(cmd)
+    except KeyboardInterrupt:
+        return EXIT_OK

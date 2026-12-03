@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ci-monitoring-simulation"
-version = "3.3.0"
+version = "3.4.0"
 description = "Calibrated simulation and detectors for MES-embedded carbon-intensity monitoring of energy anomalies in machining-style processes."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -31,6 +31,7 @@ test = ["pytest"]
 opcua = ["asyncua>=1.0", "pyyaml>=5.4"]
 mqtt = ["paho-mqtt>=2.0", "pyyaml>=5.4"]
 connectors = ["asyncua>=1.0", "paho-mqtt>=2.0", "pyyaml>=5.4"]
+app = ["streamlit>=1.30"]
 
 [project.scripts]
 cimonitor = "cimonitoring.cli:main"
@@ -41,4 +42,7 @@ Repository = "https://github.com/lesiayanytska78/ci-monitoring-simulation"
 DOI = "https://doi.org/10.5281/zenodo.20634187"
 
 [tool.setuptools]
-packages = ["cimonitoring", "cimonitoring.connectors"]
+packages = ["cimonitoring", "cimonitoring.connectors", "cimonitoring.app"]
+
+[tool.setuptools.package-data]
+cimonitoring = ["data/*.npz", "data/*.md"]

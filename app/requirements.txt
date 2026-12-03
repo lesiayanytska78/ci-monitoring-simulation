@@ -1,0 +1,2 @@
+# Installed by Streamlit Community Cloud for the public demo
+ci-monitoring-simulation[app]==3.4.0

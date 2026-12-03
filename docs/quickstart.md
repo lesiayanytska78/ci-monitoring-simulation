@@ -44,7 +44,17 @@ cimonitor run --data data --report report_live.html
 at high speed and records it the way `cimonitor record` would record a real plant.
 See [Live data](connectors.md).
 
-## 4. From Python
+## 4. In the browser
+
+```bash
+pip install "ci-monitoring-simulation[app]"
+cimonitor app
+```
+
+The same analysis as a web app on your computer: pick an example or upload files.
+Or try the [public demo](app.md) without installing anything.
+
+## 5. From Python
 
 ```python
 import cimonitoring as ci

@@ -107,6 +107,10 @@ here), `cimonitor example demo_real --brillinger "<path to Raw Datasets (.json)>
 same week with measured spindle power (semi-synthetic: schedule, auxiliary load, counts and
 faults are modelled).
 
+**In the browser.** [Try the public demo](https://ci-monitoring.streamlit.app), or run the same
+web app on your own computer with `pip install "ci-monitoring-simulation[app]"` and `cimonitor app`
+(guide: [web app](https://lesiayanytska78.github.io/ci-monitoring-simulation/app/)).
+
 **Live data.** Instead of exporting CSV files, `cimonitor record` can read the plant's
 OPC UA servers and MQTT brokers directly, read-only, and write the same files
 (guide: [`docs/connectors.md`](docs/connectors.md)):
@@ -181,7 +185,10 @@ The five simulation modules live in `simulation/`. The sweep functions that prod
 │   ├── cli.py                                 the `cimonitor` command
 │   ├── examples.py                            synthetic example week with known faults
 │   ├── brillinger.py                          reader for the open Brillinger et al. (2025) dataset
-│   └── connectors/                            `cimonitor record`: read-only OPC UA / MQTT recorder
+│   ├── connectors/                            `cimonitor record`: read-only OPC UA / MQTT recorder
+│   ├── app/                                   `cimonitor app`: the Streamlit web app
+│   └── data/                                  five Brillinger job traces (CC BY 4.0, see data/README.md)
+├── app/                                       entry point and pinned requirements of the hosted public demo
 │
 ├── examples/plant_data/                       example week in the plant-data format (synthetic)
 ├── examples/plant.yaml                        example recorder configuration
@@ -334,7 +341,7 @@ If you use this code or data, please cite the paper and the archived repository:
   title     = {Detection limits of MES-embedded carbon-intensity monitoring: simulation code and data},
   year      = {2026},
   publisher = {Zenodo},
-  version   = {v3.3.0},
+  version   = {v3.4.0},
   doi       = {10.5281/zenodo.20634187},
   url       = {https://doi.org/10.5281/zenodo.20634187}
 }
@@ -348,6 +355,7 @@ Every release is permanently archived on Zenodo. The **concept DOI [10.5281/zeno
 
 - **Code** (all Python in this repository, including `cimonitoring/`, `simulation/`, `paper2_anchored_detector/`, `paper3_agentic_governance/`): MIT — see `LICENSE`.
 - **Data** (`data/`): CC BY 4.0 — free to reuse with attribution.
+- `cimonitoring/data/brillinger_profiles.npz`: five spindle-power traces derived from the Brillinger et al. (2025) dataset, redistributed under its licence, CC BY 4.0, with attribution (see `cimonitoring/data/README.md`). They power the measured-data example of the web app and `cimonitor example --brillinger bundled`.
 - The upstream Brillinger et al. (2025) dataset (Mendeley Data, DOI 10.17632/gtvvwmz7r7.2), from which the anchored spindle values were derived, is licensed **CC BY 4.0**, as stated on its Mendeley Data page. Earlier versions of this repository and the published papers listed it as CC BY-NC; CC BY 4.0 is the current, correct licence.
 
 ---

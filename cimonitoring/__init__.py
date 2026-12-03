@@ -42,7 +42,7 @@ from .io import (
 from .analysis import analyse_plant, analyse_machine, PlantResult, MachineResult, Anomaly
 from .report import render_report, write_report
 
-__version__ = "3.3.0"
+__version__ = "3.4.0"
 
 __all__ = [
     "Config", "simulate_work_center",
